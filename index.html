@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>N.E.M.E.S.I.S SEC TEAM — Independent Cybersecurity Research &amp; Intelligence Community</title>
+
+  <!-- Google Fonts: Space Grotesk (Display), Inter (Body), JetBrains Mono (Technical Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#08090b',
+            charcoal: '#0d0f12',
+            graphite: '#161a20',
+            surface: '#111419',
+            borderline: '#242a33',
+            coolwhite: '#eef2f6',
+            silver: '#9aa4b2',
+            steel: '#4d6a85',
+            accent: '#2b7fff',
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Inter"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-obsidian: #08090b;
+      --bg-charcoal: #0d0f12;
+      --bg-graphite: #161a20;
+      --border-crisp: #242a33;
+      --text-primary: #eef2f6;
+      --text-muted: #9aa4b2;
+      --accent-steel: #4d6a85;
+      --accent-blue: #2b7fff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle architectural grid background (Swiss International style, restrained) */
+    .arch-grid {
+      background-image:
+        linear-gradient(to right, rgba(36, 42, 51, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(36, 42, 51, 0.22) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #08090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #242a33;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #4d6a85;
+    }
+
+    /* Shared-element Intro Overlay & Logo */
+    #intro-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: #08090b;
+      z-index: 90;
+      transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.7s ease;
+    }
+    #intro-backdrop.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #shared-logo {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 44px;
+      height: 44px;
+      z-index: 100;
+      border-radius: 9999px;
+      border: 1px solid #242a33;
+      background: #161a20;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+      transform-origin: center center;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    #shared-logo img,
+    #shared-logo svg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9999px;
+      display: block;
+    }
+
+    /* Header scroll transition */
+    #site-header {
+      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, border-color 0.3s ease;
+    }
+    #site-header.nav-dimmed {
+      opacity: 0.25;
+      transform: translateY(-6px);
+    }
+    #site-header.nav-dimmed:hover,
+    #site-header.nav-dimmed:focus-within {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Reveal animation for main content after intro */
+    .content-reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .content-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Subtle floating depth on tech cards */
+    @keyframes subtleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .tech-float {
+      animation: subtleFloat 6s ease-in-out infinite;
+    }
+
+    /* Suspended ID Card */
+    #id-card-rig {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: grab;
+    }
+    #id-card-rig:active {
+      cursor: grabbing;
+    }
+
+    /* Audio Visualizer Bars */
+    .wave-bar {
+      width: 4px;
+      height: 6px;
+      background-color: #4d6a85;
+      border-radius: 2px;
+      transition: height 0.08s ease, background-color 0.2s ease;
+    }
+    .wave-bar.playing {
+      background-color: #2b7fff;
+    }
+
+    /* FAQ Accordion */
+    .faq-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .faq-item.open .faq-content {
+      max-height: 320px;
+      opacity: 1;
+    }
+    .faq-item.open .faq-plus {
+      transform: rotate(45deg);
+      color: #2b7fff;
+    }
+
+    /* Toast Notification */
+    #toast {
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 2px solid #2b7fff;
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .content-reveal {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-coolwhite selection:bg-accent/30 selection:text-coolwhite">
+
+  <!-- Intro Backdrop (fades out once shared logo lands in header) -->
+  <div id="intro-backdrop" aria-hidden="true">
+    <div class="absolute bottom-10 left-1/2 -translate-x-1/2 text-center font-mono text-xs tracking-[0.28em] text-silver uppercase">
+      Initializing N.E.M.E.S.I.S Sec Team
+    </div>
+  </div>
+
+  <!-- Single Persistent Shared-Element Brand Logo (n.png with crisp SVG monogram fallback) -->
+  <a id="shared-logo" href="#home" aria-label="N.E.M.E.S.I.S SEC TEAM Home">
+    <img src="n.png" alt="N.E.M.E.S.I.S Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+    <div class="hidden w-full h-full items-center justify-center bg-graphite text-coolwhite" style="display:none;">
+      <svg viewBox="0 0 100 100" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="N.E.M.E.S.I.S Monogram">
+        <rect width="100" height="100" fill="#111419"/>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#242a33" stroke-width="2"/>
+        <circle cx="50" cy="50" r="38" fill="none" stroke="#4d6a85" stroke-width="1" stroke-dasharray="4 4"/>
+        <path d="M30 70 V30 L50 56 L70 30 V70" fill="none" stroke="#eef2f6" stroke-width="5.5" stroke-linecap="square" stroke-linejoin="miter"/>
+        <circle cx="50" cy="24" r="3" fill="#2b7fff"/>
+      </svg>
+    </div>
+  </a>
+
+  <!-- Global Fixed Header & Slim Navigation -->
+  <header id="site-header" class="fixed top-0 left-0 right-0 z-50 bg-obsidian/85 backdrop-blur-md border-b border-borderline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+      <!-- Left: Logo Anchor + Brand Title -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Placeholder anchor matching exact position of #shared-logo -->
+        <div id="logo-slot" class="w-11 h-11 rounded-full shrink-0"></div>
+        <div class="min-w-0 leading-tight">
+          <div class="font-display font-bold text-sm sm:text-base tracking-[0.14em] text-coolwhite truncate">
+            N.E.M.E.S.I.S SEC TEAM
+          </div>
+          <div class="font-mono text-[10px] text-silver tracking-wider truncate hidden sm:block">
+            Independent Cybersecurity Research &amp; Intelligence Community
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Slim Architectural Nav (Desktop) -->
+      <nav aria-label="Primary Navigation" class="hidden lg:flex items-center border border-borderline bg-charcoal/80 rounded-full px-2 py-1">
+        <a href="#arsenal" data-nav="arsenal" class="nav-link px-4 py-1.5 rounded-full font-mono text-[11px] tracking-wider text-silver hover:text-coolwhite transition-colors">
+          01 — TOOLS / ARSENAL
+        </a>
+        <a href="#community" data-nav="community" class="nav-link px-4 py-1.5 rounded-full font-mono text-[11px] tracking-wider text-silver hover:text-coolwhite transition-colors">
+          02 — FORUMS / CHAT
+        </a>
+        <a href="#ai-assistant" data-nav="ai-assistant" class="nav-link px-4 py-1.5 rounded-full font-mono text-[11px] tracking-wider text-silver hover:text-coolwhite transition-colors">
+          03 — AI ASSISTANT
+        </a>
+      </nav>
+
+      <!-- Right: Status Indicator + Mobile Menu Button -->
+      <div class="flex items-center gap-3 shrink-0">
+        <a href="#faq" class="hidden sm:inline-flex font-mono text-[11px] tracking-wider text-silver hover:text-coolwhite transition-colors px-2 py-1">
+          FAQ
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" aria-expanded="false"
+          class="lg:hidden p-2.5 border border-borderline bg-charcoal rounded-lg text-coolwhite hover:border-steel transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="square" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-borderline bg-charcoal px-4 py-4 space-y-2">
+      <a href="#arsenal" class="mobile-nav-link block px-4 py-3 border border-borderline bg-obsidian rounded-lg font-mono text-xs tracking-wider text-coolwhite hover:border-accent transition-colors">
+        01 — TOOLS / ARSENAL
+      </a>
+      <a href="#community" class="mobile-nav-link block px-4 py-3 border border-borderline bg-obsidian rounded-lg font-mono text-xs tracking-wider text-coolwhite hover:border-accent transition-colors">
+        02 — FORUMS / CHAT
+      </a>
+      <a href="#ai-assistant" class="mobile-nav-link block px-4 py-3 border border-borderline bg-obsidian rounded-lg font-mono text-xs tracking-wider text-coolwhite hover:border-accent transition-colors">
+        03 — AI ASSISTANT
+      </a>
+      <a href="#faq" class="mobile-nav-link block px-4 py-3 border border-borderline bg-obsidian rounded-lg font-mono text-xs tracking-wider text-silver hover:text-coolwhite transition-colors">
+        04 — FAQ
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="pt-20">
+
+    <!-- 01. ASYMMETRIC HERO SECTION -->
+    <section id="home" class="relative arch-grid border-b border-borderline overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+
+          <!-- Left Column: Editorial Headline & Identity -->
+          <div class="lg:col-span-7 content-reveal">
+            <div class="inline-flex items-center gap-2.5 border border-borderline bg-charcoal px-3 py-1.5 rounded-full mb-6">
+              <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+              <span class="font-mono text-[11px] tracking-widest text-silver uppercase">
+                Independent Cybersecurity Research &amp; Intelligence Community
+              </span>
+            </div>
+
+            <h1 class="font-display font-bold text-5xl sm:text-6xl lg:text-[74px] leading-[0.95] tracking-tight text-coolwhite mb-6">
+              N.E.M.E.S.I.S.<br />
+              <span class="text-silver font-light">SEC TEAM</span>
+            </h1>
+
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 border-l-2 border-accent pl-4 mb-6 font-mono text-xs sm:text-sm">
+              <div>
+                <span class="text-silver">Founder</span>
+                <span class="text-coolwhite font-semibold ml-1.5">L0ZX / KYZI</span>
+              </div>
+              <div class="text-borderline hidden sm:inline">|</div>
+              <div>
+                <span class="text-silver">Co-Founder</span>
+                <span class="text-coolwhite font-semibold ml-1.5">DITZZY4YOU &amp; MR•ZYY</span>
+              </div>
+            </div>
+
+            <p class="text-silver text-sm sm:text-base leading-relaxed max-w-2xl mb-8">
+              Exploring digital security through network research, technical investigation, digital forensics, vulnerability analysis, and responsible cybersecurity education.
+            </p>
+            <p class="text-silver/80 text-xs sm:text-sm leading-relaxed max-w-xl mb-10">
+              N.E.M.E.S.I.S SEC TEAM is an independent cybersecurity-focused community dedicated to networking, digital investigation, digital forensics, vulnerability research, security analysis, and responsible exploration of modern technologies.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-wrap items-center gap-4">
+              <a href="#arsenal" class="inline-flex items-center justify-center gap-2.5 bg-coolwhite text-obsidian font-mono text-xs font-semibold tracking-widest px-6 py-3.5 rounded-lg hover:bg-accent hover:text-coolwhite transition-colors">
+                EXPLORE ARSENAL
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="square" d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+              </a>
+              <a href="#community" class="inline-flex items-center justify-center gap-2.5 border border-borderline bg-charcoal text-coolwhite font-mono text-xs font-semibold tracking-widest px-6 py-3.5 rounded-lg hover:border-accent transition-colors">
+                ENTER THE FORUM
+              </a>
+            </div>
+          </div>
+
+          <!-- Right Column: Physics-Based Suspended ID Card -->
+          <div class="lg:col-span-5 flex flex-col items-center justify-center relative min-h-[420px] sm:min-h-[460px] content-reveal">
+            <!-- Top Mounting Point -->
+            <div class="relative w-full max-w-[300px] flex flex-col items-center">
+              <div class="w-4 h-4 rounded-full border-2 border-steel bg-obsidian z-20 flex items-center justify-center">
+                <div class="w-1.5 h-1.5 rounded-full bg-accent"></div>
+              </div>
+
+              <!-- Dynamic Hanging String (SVG) -->
+              <svg id="lanyard-svg" class="w-full h-16 overflow-visible pointer-events-none -mt-1 z-10" viewBox="0 0 300 64">
+                <line id="lanyard-line" x1="150" y1="0" x2="150" y2="64" stroke="#4d6a85" stroke-width="2" />
+              </svg>
+
+              <!-- Draggable ID Card -->
+              <div id="id-card-rig" class="relative w-[270px] sm:w-[285px] -mt-2 bg-charcoal border border-borderline rounded-xl shadow-[0_24px_60px_rgba(0,0,0,0.75)] overflow-hidden" role="region" aria-label="Draggable Identity Card for Founder L0ZX">
+                <!-- Slot Clip -->
+                <div class="flex justify-center pt-3 pb-2 border-b border-borderline bg-obsidian/60">
+                  <div class="w-12 h-2.5 rounded-full border border-steel/60 bg-graphite"></div>
+                </div>
+
+                <!-- Card Header -->
+                <div class="px-4 py-3 flex items-center justify-between border-b border-borderline">
+                  <span class="font-mono text-[10px] tracking-[0.2em] text-silver uppercase">ID // 001</span>
+                  <span class="font-mono text-[10px] tracking-widest text-accent uppercase">VERIFIED</span>
+                </div>
+
+                <!-- Portrait Container (lozx.png with crisp SVG fallback) -->
+                <div class="p-4 bg-obsidian/40">
+                  <div class="relative aspect-[4/4] w-full rounded-lg overflow-hidden border border-borderline bg-graphite">
+                    <img src="lozx.png" alt="L0ZX — Founder portrait" draggable="false" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                    <div class="hidden w-full h-full flex-col items-center justify-center bg-gradient-to-b from-graphite to-obsidian text-silver p-4" style="display:none;">
+                      <svg viewBox="0 0 120 120" class="w-24 h-24 mb-2" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="60" cy="44" r="20" fill="none" stroke="#4d6a85" stroke-width="2.5"/>
+                        <path d="M24 102 C24 76 42 68 60 68 C78 68 96 76 96 102" fill="none" stroke="#eef2f6" stroke-width="2.5"/>
+                        <circle cx="60" cy="44" r="3" fill="#2b7fff"/>
+                      </svg>
+                      <span class="font-mono text-[10px] tracking-widest uppercase text-silver/80">lozx.png</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Card Footer Metadata -->
+                <div class="px-4 py-3.5 border-t border-borderline bg-charcoal space-y-1.5">
+                  <div class="flex items-baseline justify-between">
+                    <h2 class="font-display font-bold text-lg tracking-wider text-coolwhite">L0ZX / KYZI</h2>
+                    <span class="font-mono text-[10px] text-silver">FOUNDER</span>
+                  </div>
+                  <p class="font-mono text-[10px] tracking-wider text-silver uppercase">
+                    N.E.M.E.S.I.S SEC TEAM
+                  </p>
+                  <div class="pt-2 flex items-center justify-between font-mono text-[9px] text-silver/70 border-t border-borderline/60">
+                    <span>CLEARANCE: CORE</span>
+                    <span>DRAG TO SWING</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. TECHNICAL EXPERTISE -->
+    <section id="expertise" class="border-b border-borderline bg-charcoal/50 py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12 content-reveal">
+          <div>
+            <p class="font-mono text-xs tracking-[0.22em] text-accent uppercase mb-2">00 — STACK &amp; CAPABILITIES</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-coolwhite">TECHNICAL EXPERTISE</h2>
+          </div>
+          <p class="text-silver text-sm max-w-md">
+            Engineering Across Multiple Programming Ecosystems.
+          </p>
+        </div>
+
+        <!-- 15 Technologies Grid -->
+        <div id="tech-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 sm:gap-4 content-reveal">
+          <!-- Populated dynamically via JS with crisp official-style SVG icons -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. N.E.M.E.S.I.S ARSENAL (8 FUNCTIONAL TOOLS) -->
+    <section id="arsenal" class="border-b border-borderline bg-obsidian py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 content-reveal">
+          <div>
+            <p class="font-mono text-xs tracking-[0.22em] text-accent uppercase mb-2">01 — TOOLS / ARSENAL</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-coolwhite">N.E.M.E.S.I.S ARSENAL</h2>
+          </div>
+          <p class="text-silver text-sm max-w-md">
+            Technical Utilities for Network Discovery, Security Research &amp; Digital Analysis. Restricted to authorized, non-invasive testing.
+          </p>
+        </div>
+
+        <!-- Tool Tabs + Active Panel -->
+        <div class="border border-borderline bg-charcoal rounded-xl overflow-hidden content-reveal">
+          <!-- Tab Bar -->
+          <div id="arsenal-tabs" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 border-b border-borderline bg-obsidian/70">
+            <!-- Buttons injected via JS -->
+          </div>
+
+          <!-- Active Tool Workspace -->
+          <div class="p-5 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-5 border-b border-borderline">
+              <div>
+                <h3 id="tool-title" class="font-display font-bold text-xl sm:text-2xl text-coolwhite">DNS Lookup</h3>
+                <p id="tool-desc" class="text-silver text-xs sm:text-sm mt-1">Query A, AAAA, MX, TXT, NS, and CNAME records via Cloudflare DNS-over-HTTPS.</p>
+              </div>
+              <span id="tool-badge" class="self-start sm:self-center font-mono text-[10px] tracking-widest uppercase border border-steel/60 text-silver px-2.5 py-1 rounded">
+                LIVE DoH API
+              </span>
+            </div>
+
+            <!-- Form -->
+            <form id="tool-form" class="flex flex-col sm:flex-row gap-3 mb-6">
+              <input id="tool-input" type="text" placeholder="example.com" aria-label="Tool Target Input"
+                class="flex-1 bg-obsidian border border-borderline rounded-lg px-4 py-3 font-mono text-sm text-coolwhite placeholder:text-silver/40 focus:border-accent focus:outline-none" />
+              <select id="tool-select" aria-label="DNS Record Type"
+                class="hidden sm:w-36 bg-obsidian border border-borderline rounded-lg px-3 py-3 font-mono text-sm text-coolwhite focus:border-accent focus:outline-none">
+                <option value="A">A</option>
+                <option value="AAAA">AAAA</option>
+                <option value="MX">MX</option>
+                <option value="TXT">TXT</option>
+                <option value="NS">NS</option>
+                <option value="CNAME">CNAME</option>
+              </select>
+              <button id="tool-submit" type="submit"
+                class="bg-coolwhite text-obsidian font-mono text-xs font-semibold tracking-widest px-6 py-3 rounded-lg hover:bg-accent hover:text-coolwhite transition-colors whitespace-nowrap">
+                EXECUTE
+              </button>
+            </form>
+
+            <!-- Output Header & Actions -->
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-[11px] tracking-widest text-silver uppercase">Output Console</span>
+              <div class="flex items-center gap-2">
+                <button id="tool-copy" type="button"
+                  class="font-mono text-[11px] border border-borderline bg-obsidian px-3 py-1.5 rounded text-silver hover:text-coolwhite hover:border-steel transition-colors">
+                  Copy Result
+                </button>
+                <button id="tool-clear" type="button"
+                  class="font-mono text-[11px] border border-borderline bg-obsidian px-3 py-1.5 rounded text-silver hover:text-coolwhite hover:border-steel transition-colors">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Result Box -->
+            <div id="tool-output" class="min-h-[180px] max-h-[380px] overflow-auto bg-obsidian border border-borderline rounded-lg p-4 font-mono text-xs sm:text-[13px] text-coolwhite whitespace-pre-wrap leading-relaxed">
+Select a utility above, enter an authorized target, and click EXECUTE.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. N.E.M.E.S.I.S COMMUNITY (FORUM PROTOTYPE) -->
+    <section id="community" class="border-b border-borderline bg-charcoal/50 py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 content-reveal">
+          <div>
+            <p class="font-mono text-xs tracking-[0.22em] text-accent uppercase mb-2">02 — FORUMS / CHAT</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-coolwhite">N.E.M.E.S.I.S COMMUNITY</h2>
+          </div>
+          <button id="open-topic-modal" type="button"
+            class="self-start md:self-auto bg-coolwhite text-obsidian font-mono text-xs font-semibold tracking-widest px-5 py-3 rounded-lg hover:bg-accent hover:text-coolwhite transition-colors">
+            + NEW DISCUSSION
+          </button>
+        </div>
+
+        <!-- Honest Prototype Notice -->
+        <div class="mb-8 border border-steel/40 bg-obsidian/70 rounded-lg px-4 py-3 flex items-start sm:items-center gap-3 text-xs text-silver font-mono content-reveal">
+          <span class="w-2 h-2 rounded-full bg-steel shrink-0 mt-1 sm:mt-0"></span>
+          <span>Frontend Interactive Prototype — Local Session Persistence via <strong class="text-coolwhite">localStorage</strong>. Connect Firebase or Supabase with proper security rules for multi-user persistence.</span>
+        </div>
+
+        <!-- Forum Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 content-reveal">
+          <!-- Sidebar Categories -->
+          <aside class="lg:col-span-4 xl:col-span-3 space-y-2">
+            <input id="forum-search" type="search" placeholder="Search discussions..." aria-label="Search discussions"
+              class="w-full bg-obsidian border border-borderline rounded-lg px-4 py-2.5 font-mono text-xs text-coolwhite placeholder:text-silver/40 focus:border-accent focus:outline-none mb-3" />
+            <div id="forum-categories" class="space-y-1.5">
+              <!-- Populated via JS -->
+            </div>
+          </aside>
+
+          <!-- Thread List / Active Thread View -->
+          <div class="lg:col-span-8 xl:col-span-9">
+            <div id="forum-list-view" class="space-y-3">
+              <!-- Threads injected via JS -->
+            </div>
+
+            <!-- Thread Detail View (hidden by default) -->
+            <div id="forum-detail-view" class="hidden border border-borderline bg-obsidian rounded-xl p-5 sm:p-6">
+              <button id="back-to-threads" type="button" class="font-mono text-xs text-accent hover:underline mb-4 inline-flex items-center gap-1.5">
+                ← Back to Discussions
+              </button>
+              <div id="thread-detail-content"></div>
+              <form id="reply-form" class="mt-6 pt-5 border-t border-borderline space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input id="reply-author" type="text" required placeholder="Your Handle (e.g. Analyst_01)"
+                    class="bg-charcoal border border-borderline rounded-lg px-3.5 py-2.5 font-mono text-xs text-coolwhite placeholder:text-silver/40 focus:border-accent focus:outline-none" />
+                  <input id="reply-body" type="text" required placeholder="Write a technical reply..."
+                    class="sm:col-span-2 bg-charcoal border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-coolwhite placeholder:text-silver/40 focus:border-accent focus:outline-none" />
+                </div>
+                <button type="submit" class="bg-coolwhite text-obsidian font-mono text-xs font-semibold tracking-widest px-5 py-2.5 rounded-lg hover:bg-accent hover:text-coolwhite transition-colors">
+                  POST REPLY
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. N.E.M.E.S.I.S AI & CUSTOM AUDIO RESPONSE ENGINE -->
+    <section id="ai-assistant" class="border-b border-borderline bg-obsidian py-20 sm:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 content-reveal">
+          <div>
+            <p class="font-mono text-xs tracking-[0.22em] text-accent uppercase mb-2">03 — AI ASSISTANT</p>
+            <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-coolwhite">N.E.M.E.S.I.S AI</h2>
+          </div>
+          <p class="text-silver text-sm">
+            Intelligence Interface — N.E.M.E.S.I.S Research Assistant
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 content-reveal">
+          <!-- Chat Interface -->
+          <div class="lg:col-span-8 border border-borderline bg-charcoal rounded-xl flex flex-col h-[520px] overflow-hidden">
+            <!-- Chat Header -->
+            <div class="px-5 py-3.5 border-b border-borderline bg-obsidian/70 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-accent"></span>
+                <span class="font-mono text-xs tracking-wider text-coolwhite">RESEARCH INTERFACE</span>
+              </div>
+              <span class="font-mono text-[10px] text-silver">DEFENSIVE / EDUCATIONAL MODE</span>
+            </div>
+
+            <!-- Messages -->
+            <div id="ai-messages" class="flex-1 overflow-y-auto p-5 space-y-4">
+              <div class="flex gap-3 max-w-2xl">
+                <div class="w-7 h-7 rounded-full border border-borderline bg-obsidian flex items-center justify-center font-mono text-[10px] text-accent shrink-0">AI</div>
+                <div class="bg-obsidian border border-borderline rounded-lg px-4 py-3 text-sm text-coolwhite leading-relaxed">
+                  N.E.M.E.S.I.S AI ready. Ask a question about cybersecurity, networking, digital forensics, or programming.
+                </div>
+              </div>
+            </div>
+
+            <!-- Typing Indicator -->
+            <div id="ai-typing" class="hidden px-5 py-2 font-mono text-xs text-silver">
+              N.E.M.E.S.I.S AI is processing...
+            </div>
+
+            <!-- Input -->
+            <form id="ai-form" class="p-3 border-t border-borderline bg-obsidian/70 flex gap-2.5">
+              <input id="ai-input" type="text" placeholder="Ask a question..." aria-label="AI message input"
+                class="flex-1 bg-charcoal border border-borderline rounded-lg px-4 py-2.5 text-sm text-coolwhite placeholder:text-silver/40 focus:border-accent focus:outline-none" />
+              <button type="submit" class="bg-coolwhite text-obsidian font-mono text-xs font-semibold tracking-widest px-5 py-2.5 rounded-lg hover:bg-accent hover:text-coolwhite transition-colors">
+                SEND
+              </button>
+            </form>
+          </div>
+
+          <!-- Hidden Media Panel & Status -->
+          <div class="lg:col-span-4 border border-borderline bg-charcoal rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-4 pb-3 border-b border-borderline">
+                <span class="font-mono text-xs tracking-wider text-coolwhite">VOICE RESPONSE ENGINE</span>
+                <span id="audio-state" class="font-mono text-[10px] tracking-widest uppercase px-2 py-0.5 rounded border border-borderline text-silver">IDLE</span>
+              </div>
+
+              <!-- Real Web Audio API Waveform Visualizer -->
+              <div id="waveform" class="h-28 bg-obsidian border border-borderline rounded-lg flex items-center justify-center gap-1.5 px-4 mb-4">
+                <!-- 20 bars generated by JS -->
+              </div>
+
+              <div class="font-mono text-xs text-silver space-y-1 mb-5">
+                <div class="flex justify-between">
+                  <span>OUTPUT:</span>
+                  <span id="audio-track-label" class="text-coolwhite">Standby</span>
+                </div>
+                <div class="flex justify-between">
+                  <span>DURATION:</span>
+                  <span id="audio-duration" class="text-coolwhite">0:00 / 0:00</span>
+                </div>
+              </div>
+
+              <!-- Playback Controls -->
+              <div class="flex gap-2">
+                <button id="audio-toggle-btn" type="button" disabled
+                  class="flex-1 border border-borderline bg-obsidian py-2 rounded-lg font-mono text-xs text-silver hover:text-coolwhite disabled:opacity-40 transition-colors">
+                  PLAY / PAUSE
+                </button>
+                <button id="audio-stop-btn" type="button" disabled
+                  class="border border-borderline bg-obsidian px-4 py-2 rounded-lg font-mono text-xs text-silver hover:text-coolwhite disabled:opacity-40 transition-colors">
+                  STOP
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-4 mt-6 border-t border-borderline font-mono text-[11px] text-silver/70 leading-relaxed">
+              Responses prioritize authorized, defensive, and educational cybersecurity workflows. General live LLM responses require a configured backend endpoint.
+            </div>
+
+            <!-- Hidden Media Elements (preserves original duration, no loop) -->
+            <video id="nemesis-media-video" preload="auto" playsinline style="display:none"></video>
+            <audio id="nemesis-media-audio" preload="auto" style="display:none"></audio>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06. FAQ SECTION -->
+    <section id="faq" class="border-b border-borderline bg-charcoal/50 py-20 sm:py-24">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 content-reveal">
+          <p class="font-mono text-xs tracking-[0.22em] text-accent uppercase mb-2">04 — DOCUMENTATION</p>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-coolwhite">FREQUENTLY ASKED QUESTIONS</h2>
+        </div>
+
+        <div id="faq-list" class="border-t border-borderline content-reveal">
+          <!-- Accordions generated via JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 07. FOOTER -->
+  <footer class="bg-obsidian py-12 sm:py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-borderline">
+        <div class="md:col-span-6">
+          <div class="font-display font-bold text-lg tracking-[0.14em] text-coolwhite mb-2">
+            N.E.M.E.S.I.S SEC TEAM
+          </div>
+          <p class="text-silver text-sm mb-4 max-w-md">
+            Independent Cybersecurity Research &amp; Intelligence Community.
+          </p>
+          <div class="font-mono text-xs text-silver space-y-1">
+            <div>Founder: <span class="text-coolwhite">L0ZX / KYZI</span></div>
+            <div>Co-Founder: <span class="text-coolwhite">DITZZY4YOU &amp; MR•ZYY</span></div>
+          </div>
+        </div>
+
+        <div class="md:col-span-6 flex flex-wrap md:justify-end gap-x-8 gap-y-3 font-mono text-xs tracking-wider text-silver self-start">
+          <a href="#home" class="hover:text-coolwhite transition-colors">HOME</a>
+          <a href="#arsenal" class="hover:text-coolwhite transition-colors">ARSENAL</a>
+          <a href="#community" class="hover:text-coolwhite transition-colors">COMMUNITY</a>
+          <a href="#ai-assistant" class="hover:text-coolwhite transition-colors">AI ASSISTANT</a>
+          <a href="#faq" class="hover:text-coolwhite transition-colors">FAQ</a>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 font-mono text-[11px] text-silver/70">
+        <span>© 2026 N.E.M.E.S.I.S SEC TEAM. All rights reserved.</span>
+        <span>Authorized &amp; educational cybersecurity research only.</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- New Topic Modal -->
+  <div id="topic-modal" class="hidden fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="w-full max-w-lg border border-borderline bg-charcoal rounded-xl overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-borderline flex items-center justify-between">
+        <h3 id="modal-title" class="font-display font-bold text-lg text-coolwhite">Create New Discussion</h3>
+        <button id="close-topic-modal" type="button" aria-label="Close modal" class="text-silver hover:text-coolwhite font-mono text-lg leading-none">×</button>
+      </div>
+      <form id="topic-form" class="p-5 space-y-4">
+        <div>
+          <label class="block font-mono text-[11px] text-silver uppercase mb-1.5">Author Handle</label>
+          <input id="topic-author" type="text" required placeholder="e.g. L0ZX / Researcher"
+            class="w-full bg-obsidian border border-borderline rounded-lg px-3.5 py-2.5 font-mono text-xs text-coolwhite focus:border-accent focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] text-silver uppercase mb-1.5">Category</label>
+          <select id="topic-category" class="w-full bg-obsidian border border-borderline rounded-lg px-3.5 py-2.5 font-mono text-xs text-coolwhite focus:border-accent focus:outline-none">
+            <option value="01 — CYBERSECURITY RESEARCH">01 — CYBERSECURITY RESEARCH</option>
+            <option value="02 — NETWORKING">02 — NETWORKING</option>
+            <option value="03 — DIGITAL FORENSICS">03 — DIGITAL FORENSICS</option>
+            <option value="04 — PROGRAMMING">04 — PROGRAMMING</option>
+            <option value="05 — SECURITY NEWS">05 — SECURITY NEWS</option>
+            <option value="06 — GENERAL DISCUSSION">06 — GENERAL DISCUSSION</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] text-silver uppercase mb-1.5">Topic Title</label>
+          <input id="topic-title" type="text" required placeholder="Concise technical subject..."
+            class="w-full bg-obsidian border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-coolwhite focus:border-accent focus:outline-none" />
+        </div>
+        <div>
+          <label class="block font-mono text-[11px] text-silver uppercase mb-1.5">Content</label>
+          <textarea id="topic-body" rows="4" required placeholder="Share your research notes, question, or analysis..."
+            class="w-full bg-obsidian border border-borderline rounded-lg px-3.5 py-2.5 text-sm text-coolwhite focus:border-accent focus:outline-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="cancel-topic-modal" type="button" class="border border-borderline bg-obsidian px-4 py-2 rounded-lg font-mono text-xs text-silver hover:text-coolwhite">Cancel</button>
+          <button type="submit" class="bg-coolwhite text-obsidian px-5 py-2 rounded-lg font-mono text-xs font-semibold tracking-widest hover:bg-accent hover:text-coolwhite transition-colors">PUBLISH</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[110] border border-borderline bg-graphite text-coolwhite px-4 py-2.5 rounded-lg font-mono text-xs shadow-xl"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Utility: Safe Toast
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      // Utility: Copy to clipboard (safe in iFrames)
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard');
+        } catch (err) {
+          showToast('Unable to copy');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ============================================================
+      // 1. SHARED-ELEMENT INTRO LOGO TRANSFORMATION
+      // ============================================================
+      const sharedLogo = document.getElementById('shared-logo');
+      const logoSlot = document.getElementById('logo-slot');
+      const introBackdrop = document.getElementById('intro-backdrop');
+      const revealEls = document.querySelectorAll('.content-reveal');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      function snapLogoToSlot() {
+        const rect = logoSlot.getBoundingClientRect();
+        sharedLogo.style.transition = 'none';
+        sharedLogo.style.transform = `translate3d(${rect.left}px, ${rect.top}px, 0) scale(1) rotate(0deg)`;
+      }
+
+      function revealContent() {
+        introBackdrop.classList.add('done');
+        revealEls.forEach((el, i) => {
+          setTimeout(() => el.classList.add('visible'), i * 70);
+        });
+      }
+
+      function runIntroAnimation() {
+        const slotRect = logoSlot.getBoundingClientRect();
+        if (prefersReduced) {
+          snapLogoToSlot();
+          revealContent();
+          return;
+        }
+
+        const centerX = window.innerWidth / 2 - 22;
+        const centerY = window.innerHeight / 2 - 22;
+
+        // Place in center scaled up
+        sharedLogo.style.transform = `translate3d(${centerX}px, ${centerY}px, 0) scale(3.2) rotate(0deg)`;
+
+        // Use Web Animations API for continuous single-object transformation
+        const anim = sharedLogo.animate([
+          { transform: `translate3d(${centerX}px, ${centerY}px, 0) scale(3.2) rotate(0deg)`, offset: 0 },
+          { transform: `translate3d(${centerX}px, ${centerY}px, 0) scale(3.2) rotate(360deg)`, offset: 0.48 },
+          { transform: `translate3d(${slotRect.left}px, ${slotRect.top}px, 0) scale(1) rotate(360deg)`, offset: 1 }
+        ], {
+          duration: 1550,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'forwards'
+        });
+
+        anim.onfinish = () => {
+          anim.cancel();
+          snapLogoToSlot();
+          revealContent();
+        };
+      }
+
+      window.addEventListener('resize', () => {
+        if (introBackdrop.classList.contains('done')) {
+          snapLogoToSlot();
+        }
+      });
+
+      window.addEventListener('load', () => {
+        runIntroAnimation();
+      });
+
+      // ============================================================
+      // 2. HEADER SCROLL BEHAVIOR & ACTIVE SECTION INDICATOR
+      // ============================================================
+      const header = document.getElementById('site-header');
+      let lastScrollY = window.scrollY;
+
+      window.addEventListener('scroll', () => {
+        const currentY = window.scrollY;
+        if (currentY > 140 && currentY > lastScrollY) {
+          header.classList.add('nav-dimmed');
+        } else {
+          header.classList.remove('nav-dimmed');
+        }
+        lastScrollY = currentY;
+      }, { passive: true });
+
+      // Mobile menu toggle
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileBtn.addEventListener('click', () => {
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenu.classList.toggle('hidden');
+        mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach(link => {
+        link.addEventListener('click', () => {
+          mobileMenu.classList.add('hidden');
+          mobileBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      // Active section observer
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = ['arsenal', 'community', 'ai-assistant'].map(id => document.getElementById(id));
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            navLinks.forEach(l => {
+              const active = l.dataset.nav === entry.target.id;
+              l.classList.toggle('bg-graphite', active);
+              l.classList.toggle('text-coolwhite', active);
+              l.classList.toggle('text-silver', !active);
+            });
+          }
+        });
+      }, { rootMargin: '-35% 0px -55% 0px' });
+      sections.forEach(s => s && observer.observe(s));
+
+      // ============================================================
+      // 3. PHYSICS-BASED SUSPENDED IDENTITY CARD
+      // ============================================================
+      const card = document.getElementById('id-card-rig');
+      const lanyardLine = document.getElementById('lanyard-line');
+
+      const phys = {
+        x: 0, y: 0,
+        vx: 0, vy: 0,
+        dragging: false,
+        startX: 0, startY: 0,
+        originX: 0, originY: 0
+      };
+
+      function updateCardDOM() {
+        const rot = Math.max(-18, Math.min(18, phys.x * 0.16));
+        card.style.transform = `translate3d(${phys.x}px, ${phys.y}px, 0) rotate(${rot}deg)`;
+        lanyardLine.setAttribute('x2', String(150 + phys.x * 0.85));
+        lanyardLine.setAttribute('y2', String(64 + phys.y * 0.65));
+      }
+
+      function stepPhysics() {
+        if (!phys.dragging) {
+          const stiffness = 0.085;
+          const damping = 0.86;
+          const ax = -phys.x * stiffness;
+          const ay = -phys.y * stiffness;
+          phys.vx = (phys.vx + ax) * damping;
+          phys.vy = (phys.vy + ay) * damping;
+          phys.x += phys.vx;
+          phys.y += phys.vy;
+
+          if (Math.abs(phys.x) < 0.08 && Math.abs(phys.y) < 0.08 && Math.abs(phys.vx) < 0.08 && Math.abs(phys.vy) < 0.08) {
+            phys.x = 0; phys.y = 0; phys.vx = 0; phys.vy = 0;
+            updateCardDOM();
+            return;
+          }
+          updateCardDOM();
+        }
+        requestAnimationFrame(stepPhysics);
+      }
+
+      card.addEventListener('pointerdown', (e) => {
+        phys.dragging = true;
+        phys.startX = e.clientX;
+        phys.startY = e.clientY;
+        phys.originX = phys.x;
+        phys.originY = phys.y;
+        card.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!phys.dragging) return;
+        const dx = e.clientX - phys.startX;
+        const dy = e.clientY - phys.startY;
+        phys.x = Math.max(-95, Math.min(95, phys.originX + dx));
+        phys.y = Math.max(-35, Math.min(75, phys.originY + dy));
+        updateCardDOM();
+      });
+
+      function releaseCard(e) {
+        if (!phys.dragging) return;
+        phys.dragging = false;
+        if (card.hasPointerCapture(e.pointerId)) card.releasePointerCapture(e.pointerId);
+        requestAnimationFrame(stepPhysics);
+      }
+      card.addEventListener('pointerup', releaseCard);
+      card.addEventListener('pointercancel', releaseCard);
+
+      // ============================================================
+      // 4. TECHNICAL EXPERTISE (15 TECHNOLOGIES)
+      // ============================================================
+      const techList = [
+        { name: 'PHP', color: '#777bb4', badge: '<?' },
+        { name: 'PYTHON', color: '#3776ab', badge: 'PY' },
+        { name: 'RUBY', color: '#cc342d', badge: 'RB' },
+        { name: 'HTML', color: '#e34f26', badge: 'H5' },
+        { name: 'CSS', color: '#1572b6', badge: 'C3' },
+        { name: 'C++', color: '#00599c', badge: 'C+' },
+        { name: 'JAVA', color: '#ed8b00', badge: 'JV' },
+        { name: 'JAVASCRIPT', color: '#f7df1e', badge: 'JS' },
+        { name: 'KOTLIN', color: '#7f52ff', badge: 'KT' },
+        { name: 'GO', color: '#00add8', badge: 'GO' },
+        { name: 'RUST', color: '#dea584', badge: 'RS' },
+        { name: 'NODE.JS', color: '#539e43', badge: 'NJ' },
+        { name: 'SQL', color: '#4d6a85', badge: 'DB' },
+        { name: 'TYPESCRIPT', color: '#3178c6', badge: 'TS' },
+        { name: 'LINUX', color: '#eef2f6', badge: 'LX' },
+      ];
+
+      const techGrid = document.getElementById('tech-grid');
+      techList.forEach((tech, idx) => {
+        const cardEl = document.createElement('div');
+        cardEl.className = 'tech-float border border-borderline bg-obsidian p-4 rounded-xl flex items-center gap-3.5 hover:border-steel transition-colors';
+        cardEl.style.animationDelay = `${(idx % 5) * 0.45}s`;
+        cardEl.innerHTML = `
+          <div class="w-10 h-10 rounded-lg border border-borderline bg-charcoal flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 36 36" class="w-6 h-6" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="2" y="2" width="32" height="32" rx="6" fill="none" stroke="${tech.color}" stroke-width="2" opacity="0.85"/>
+              <text x="18" y="22.5" text-anchor="middle" fill="${tech.color}" font-family="JetBrains Mono, monospace" font-weight="600" font-size="11">${tech.badge}</text>
+            </svg>
+          </div>
+          <span class="font-mono text-xs tracking-wider text-coolwhite font-medium">${tech.name}</span>
+        `;
+        techGrid.appendChild(cardEl);
+      });
+
+      // ============================================================
+      // 5. N.E.M.E.S.I.S ARSENAL (8 FUNCTIONAL TOOLS)
+      // ============================================================
+      const tools = [
+        {
+          id: 'dns', short: '01 DNS', title: 'DNS Lookup',
+          desc: 'Query A, AAAA, MX, TXT, NS, and CNAME records via Cloudflare DNS-over-HTTPS.',
+          badge: 'LIVE DoH API', placeholder: 'example.com', needsSelect: true
+        },
+        {
+          id: 'admin', short: '02 ADMIN', title: 'Admin Panel Discovery',
+          desc: 'Non-invasive route check against a small list of common public administrative paths.',
+          badge: 'SAFE PROBE', placeholder: 'https://example.com', needsSelect: false
+        },
+        {
+          id: 'ip', short: '03 IP INFO', title: 'IP Information',
+          desc: 'Live lookup for IP version, country, region, ASN, and organization (leave blank for your public IP).',
+          badge: 'LIVE IP API', placeholder: '8.8.8.8 (or leave empty)', needsSelect: false
+        },
+        {
+          id: 'whois', short: '04 WHOIS', title: 'WHOIS / Domain Information',
+          desc: 'Query public RDAP registration metadata including registrar, dates, and nameservers.',
+          badge: 'RDAP API', placeholder: 'example.com', needsSelect: false
+        },
+        {
+          id: 'headers', short: '05 HEADERS', title: 'HTTP Header Analyzer',
+          desc: 'Inspect accessible HTTP response headers and review recommended security headers.',
+          badge: 'CORS AWARE', placeholder: 'https://example.com', needsSelect: false
+        },
+        {
+          id: 'ssl', short: '06 SSL/TLS', title: 'SSL / TLS Information',
+          desc: 'Check certificate transparency metadata via crt.sh and HTTPS reachability.',
+          badge: 'CT LOGS API', placeholder: 'example.com', needsSelect: false
+        },
+        {
+          id: 'subdomain', short: '07 SUBS', title: 'Subdomain Information',
+          desc: 'Discover publicly logged subdomains from third-party Certificate Transparency logs (crt.sh).',
+          badge: '3RD PARTY CT', placeholder: 'example.com', needsSelect: false
+        },
+        {
+          id: 'urlsec', short: '08 URL SEC', title: 'URL Security Analyzer',
+          desc: '100% client-side syntax, HTTPS, IP-literal, homograph/punycode, port, and phishing-pattern inspection.',
+          badge: 'LOCAL ANALYSIS', placeholder: 'https://example.com/login', needsSelect: false
+        },
+      ];
+
+      let activeTool = tools[0];
+      const tabsEl = document.getElementById('arsenal-tabs');
+      const toolTitle = document.getElementById('tool-title');
+      const toolDesc = document.getElementById('tool-desc');
+      const toolBadge = document.getElementById('tool-badge');
+      const toolInput = document.getElementById('tool-input');
+      const toolSelect = document.getElementById('tool-select');
+      const toolOutput = document.getElementById('tool-output');
+      const toolSubmit = document.getElementById('tool-submit');
+
+      function renderTabs() {
+        tabsEl.innerHTML = '';
+        tools.forEach(t => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isActive = t.id === activeTool.id;
+          btn.className = `px-2 py-3 font-mono text-[10px] sm:text-[11px] tracking-wider border-b-2 transition-colors ${
+            isActive ? 'border-accent bg-charcoal text-coolwhite' : 'border-transparent text-silver hover:text-coolwhite hover:bg-charcoal/50'
+          }`;
+          btn.textContent = t.short;
+          btn.addEventListener('click', () => {
+            activeTool = t;
+            toolTitle.textContent = t.title;
+            toolDesc.textContent = t.desc;
+            toolBadge.textContent = t.badge;
+            toolInput.placeholder = t.placeholder;
+            toolInput.value = '';
+            toolSelect.classList.toggle('hidden', !t.needsSelect);
+            toolOutput.textContent = `Ready to run ${t.title}. Enter an authorized target and click EXECUTE.`;
+            renderTabs();
+          });
+          tabsEl.appendChild(btn);
+        });
+      }
+      renderTabs();
+
+      document.getElementById('tool-copy').addEventListener('click', () => copyText(toolOutput.textContent));
+      document.getElementById('tool-clear').addEventListener('click', () => { toolOutput.textContent = ''; });
+
+      async function fetchWithTimeout(url, options = {}, ms = 7000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), ms);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function normalizeDomain(val) {
+        return val.trim().replace(/^https?:\/\//i, '').split('/')[0].split(':')[0];
+      }
+
+      document.getElementById('tool-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const raw = toolInput.value.trim();
+        toolSubmit.disabled = true;
+        toolSubmit.textContent = 'RUNNING...';
+        toolOutput.textContent = `[${activeTool.title}] Executing safe request...`;
+
+        try {
+          if (activeTool.id === 'dns') {
+            const domain = normalizeDomain(raw);
+            if (!domain) throw new Error('Please enter a valid domain name.');
+            const type = toolSelect.value;
+            const res = await fetchWithTimeout(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(domain)}&type=${encodeURIComponent(type)}`, {
+              headers: { 'Accept': 'application/dns-json' }
+            });
+            if (!res.ok) throw new Error(`DoH query failed (HTTP ${res.status}).`);
+            const data = await res.json();
+            if (!data.Answer || data.Answer.length === 0) {
+              toolOutput.textContent = `No ${type} records returned for ${domain} (Status: ${data.Status}).`;
+            } else {
+              toolOutput.textContent = `DNS ${type} Records for ${domain}\n` +
+                '─'.repeat(48) + '\n' +
+                data.Answer.map(r => `${r.name.padEnd(28)} TTL:${String(r.TTL).padEnd(6)} ${r.data}`).join('\n');
+            }
+          } else if (activeTool.id === 'admin') {
+            if (!/^https?:\/\//i.test(raw)) throw new Error('Please include http:// or https:// in the URL.');
+            const base = raw.replace(/\/+$/, '');
+            const paths = ['/admin', '/administrator', '/login', '/wp-admin', '/dashboard', '/panel'];
+            const lines = [`Non-Invasive Route Check: ${base}`, '─'.repeat(48)];
+            for (const p of paths) {
+              try {
+                const res = await fetchWithTimeout(base + p, { method: 'HEAD', mode: 'cors' }, 4500);
+                lines.push(`${p.padEnd(18)} → HTTP ${res.status} (${res.ok ? 'Accessible' : 'Responded'})`);
+              } catch {
+                lines.push(`${p.padEnd(18)} → Blocked by CORS / Unreachable from browser`);
+              }
+            }
+            lines.push('\nNote: Browser CORS policies restrict cross-origin status inspection. Use a backend proxy for authorized full scans.');
+            toolOutput.textContent = lines.join('\n');
+          } else if (activeTool.id === 'ip') {
+            const target = raw ? encodeURIComponent(raw) : '';
+            let data;
+            try {
+              const res = await fetchWithTimeout(`https://ipwho.is/${target}`);
+              data = await res.json();
+              if (data.success === false) throw new Error(data.message || 'Invalid IP.');
+              toolOutput.textContent = [
+                `IP Address   : ${data.ip}`,
+                `Version      : IPv${data.type === 'IPv6' ? '6' : '4'}`,
+                `Country      : ${data.country || 'Unavailable'} (${data.country_code || '-'})`,
+                `Region/City  : ${data.region || '-'} / ${data.city || '-'}`,
+                `ASN          : ${data.connection?.asn || 'Unavailable'}`,
+                `ISP / Org    : ${data.connection?.isp || data.connection?.org || 'Unavailable'}`,
+              ].join('\n');
+            } catch {
+              const res2 = await fetchWithTimeout(`https://ipapi.co/${target ? target + '/' : ''}json/`);
+              if (!res2.ok) throw new Error('External IP APIs are currently unavailable.');
+              const d = await res2.json();
+              toolOutput.textContent = [
+                `IP Address   : ${d.ip || 'Unavailable'}`,
+                `Version      : ${d.version || 'Unavailable'}`,
+                `Country      : ${d.country_name || 'Unavailable'}`,
+                `Region/City  : ${d.region || '-'} / ${d.city || '-'}`,
+                `ASN          : ${d.asn || 'Unavailable'}`,
+                `Org          : ${d.org || 'Unavailable'}`,
+              ].join('\n');
+            }
+          } else if (activeTool.id === 'whois') {
+            const domain = normalizeDomain(raw);
+            if (!domain) throw new Error('Please enter a valid domain name.');
+            const res = await fetchWithTimeout(`https://rdap.org/domain/${encodeURIComponent(domain)}`);
+            if (!res.ok) throw new Error(`RDAP lookup unavailable (HTTP ${res.status}).`);
+            const d = await res.json();
+            const registrar = d.entities?.find(e => e.roles?.includes('registrar'))?.vcardArray?.[1]?.find(x => x[0] === 'fn')?.[3] || 'Unavailable';
+            const events = (d.events || []).map(ev => `${ev.eventAction}: ${ev.eventDate}`).join('\n  ');
+            const ns = (d.nameservers || []).map(n => n.ldhName).join(', ') || 'Unavailable';
+            toolOutput.textContent = [
+              `Domain       : ${d.ldhName || domain}`,
+              `Registrar    : ${registrar}`,
+              `Status       : ${(d.status || []).join(', ') || 'Unavailable'}`,
+              `Nameservers  : ${ns}`,
+              `Events       :\n  ${events || 'Unavailable'}`
+            ].join('\n');
+          } else if (activeTool.id === 'headers') {
+            if (!/^https?:\/\//i.test(raw)) throw new Error('Please include http:// or https:// in the URL.');
+            const recommended = ['strict-transport-security', 'content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy'];
+            try {
+              const res = await fetchWithTimeout(raw, { method: 'GET', mode: 'cors' }, 6000);
+              const exposed = [];
+              res.headers.forEach((v, k) => exposed.push(`${k}: ${v}`));
+              const missing = recommended.filter(h => !res.headers.has(h));
+              toolOutput.textContent = `HTTP Headers Exposed to Browser (${raw})\n` +
+                '─'.repeat(48) + '\n' +
+                (exposed.length ? exposed.join('\n') : 'No headers exposed by Access-Control-Expose-Headers.') +
+                '\n\nSecurity Headers Not Visible:\n' + missing.join(', ') +
+                '\n\nNote: Browsers hide most cross-origin response headers unless the server explicitly exposes them via CORS.';
+            } catch {
+              toolOutput.textContent = `Unable to read response headers for ${raw} due to browser CORS restrictions.\nNo data has been fabricated. Use a server-side HTTP client for complete header inspection.`;
+            }
+          } else if (activeTool.id === 'ssl') {
+            const domain = normalizeDomain(raw);
+            if (!domain) throw new Error('Please enter a valid domain name.');
+            const res = await fetchWithTimeout(`https://crt.sh/?q=${encodeURIComponent(domain)}&output=json`, {}, 9000);
+            if (!res.ok) throw new Error(`Certificate Transparency API unavailable (HTTP ${res.status}).`);
+            const certs = await res.json();
+            if (!certs.length) {
+              toolOutput.textContent = `No public certificates found in crt.sh for ${domain}.`;
+            } else {
+              const latest = certs[0];
+              toolOutput.textContent = [
+                `Domain       : ${domain}`,
+                `Issuer       : ${latest.issuer_name || 'Unavailable'}`,
+                `Valid From   : ${latest.not_before || 'Unavailable'}`,
+                `Valid Until  : ${latest.not_after || 'Unavailable'}`,
+                `Total Logs   : ${certs.length} CT entries`,
+                `\nNote: Direct TLS handshake inspection is restricted in browser JS; data above is sourced from public Certificate Transparency logs.`
+              ].join('\n');
+            }
+          } else if (activeTool.id === 'subdomain') {
+            const domain = normalizeDomain(raw);
+            if (!domain) throw new Error('Please enter a valid domain name.');
+            const res = await fetchWithTimeout(`https://crt.sh/?q=%25.${encodeURIComponent(domain)}&output=json`, {}, 9000);
+            if (!res.ok) throw new Error(`crt.sh API unavailable (HTTP ${res.status}).`);
+            const rows = await res.json();
+            const subs = [...new Set(rows.flatMap(r => String(r.name_value || '').split('\n')).map(s => s.trim().toLowerCase()).filter(s => s && !s.startsWith('*')))].sort();
+            toolOutput.textContent = `Subdomains from 3rd-party CT Logs (crt.sh) for ${domain}\n` +
+              `Total Unique: ${subs.length}\n` +
+              '─'.repeat(48) + '\n' +
+              (subs.slice(0, 80).join('\n') || 'None found.') +
+              (subs.length > 80 ? `\n...and ${subs.length - 80} more.` : '') +
+              '\n\nNote: Results are third-party Certificate Transparency records, not active live DNS verification.';
+          } else if (activeTool.id === 'urlsec') {
+            if (!raw) throw new Error('Please enter a URL to analyze.');
+            let parsed;
+            try { parsed = new URL(raw); } catch { throw new Error('Invalid URL syntax. Include scheme (e.g. https://example.com).'); }
+            const findings = [];
+            if (parsed.protocol !== 'https:') findings.push('[WARN] Non-HTTPS protocol detected.');
+            else findings.push('[OK] Uses HTTPS encrypted transport.');
+            if (/^(\d{1,3}\.){3}\d{1,3}$/.test(parsed.hostname)) findings.push('[HIGH] Direct IPv4 literal used instead of domain name.');
+            if (parsed.hostname.includes('xn--')) findings.push('[WARN] Punycode (IDN) hostname detected — review for homograph spoofing.');
+            if (parsed.port && !['80', '443'].includes(parsed.port)) findings.push(`[INFO] Non-standard port specified: ${parsed.port}`);
+            if (raw.length > 100) findings.push('[INFO] Unusually long URL length (>100 chars).');
+            if (/(@|%40)/.test(raw)) findings.push('[HIGH] Embedded "@" character detected (potential redirect/obfuscation).');
+            if (/(login|verify|secure|update|account|bank)/i.test(parsed.pathname + parsed.search)) {
+              findings.push('[INFO] Contains sensitive action keyword (login/verify/account). Verify domain authenticity.');
+            }
+            toolOutput.textContent = [
+              `URL Analysis (Local / Safe — Not Executed)`,
+              '─'.repeat(48),
+              `Scheme   : ${parsed.protocol}`,
+              `Host     : ${parsed.hostname}`,
+              `Path     : ${parsed.pathname || '/'}`,
+              `\nFindings:`,
+              ...findings.map(f => `  • ${f}`)
+            ].join('\n');
+          }
+        } catch (err) {
+          toolOutput.textContent = `Error: ${err.name === 'AbortError' ? 'Request timed out.' : err.message}`;
+        } finally {
+          toolSubmit.disabled = false;
+          toolSubmit.textContent = 'EXECUTE';
+        }
+      });
+
+      // ============================================================
+      // 6. N.E.M.E.S.I.S COMMUNITY (FORUM PROTOTYPE)
+      // ============================================================
+      const STORAGE_KEY = 'nemesis_forum_threads_v1';
+      const categories = [
+        'ALL CATEGORIES',
+        '01 — CYBERSECURITY RESEARCH',
+        '02 — NETWORKING',
+        '03 — DIGITAL FORENSICS',
+        '04 — PROGRAMMING',
+        '05 — SECURITY NEWS',
+        '06 — GENERAL DISCUSSION'
+      ];
+
+      const defaultThreads = [
+        {
+          id: 't-1',
+          category: '01 — CYBERSECURITY RESEARCH',
+          title: 'Defensive Checklist: Hardening Public DNS & Email Authentication (SPF/DKIM/DMARC)',
+          author: 'L0ZX / KYZI',
+          timestamp: '2026-12-16 14:20',
+          body: 'When auditing external attack surfaces, misconfigured SPF and missing DMARC enforcement remain common findings. Let us compile practical verification steps using standard DoH queries.',
+          replies: [
+            { author: 'DITZZY4YOU', timestamp: '2026-12-16 15:02', text: 'Always verify TXT record length limits and flatten unnecessary include chains to stay under the 10-lookup DNS limit.' }
+          ]
+        },
+        {
+          id: 't-2',
+          category: '03 — DIGITAL FORENSICS',
+          title: 'Baseline Volatility & Memory Triage Notes for Linux Incident Response',
+          author: 'MR•ZYY',
+          timestamp: '2026-12-15 09:45',
+          body: 'Sharing a concise workflow for preserving volatile artifacts before isolating a compromised Linux host: active sockets, running process maps, and mounted filesystems.',
+          replies: []
+        }
+      ];
+
+      let threads = [];
+      try {
+        threads = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultThreads;
+      } catch {
+        threads = defaultThreads;
+      }
+
+      let activeCategory = 'ALL CATEGORIES';
+      let activeThreadId = null;
+
+      function saveThreads() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(threads)); } catch {}
+      }
+
+      const catContainer = document.getElementById('forum-categories');
+      const listView = document.getElementById('forum-list-view');
+      const detailView = document.getElementById('forum-detail-view');
+      const searchInput = document.getElementById('forum-search');
+
+      function renderCategories() {
+        catContainer.innerHTML = '';
+        categories.forEach(cat => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isAct = cat === activeCategory;
+          btn.className = `w-full text-left px-3.5 py-2.5 rounded-lg border font-mono text-[11px] tracking-wider transition-colors ${
+            isAct ? 'border-accent bg-obsidian text-coolwhite' : 'border-borderline bg-charcoal text-silver hover:text-coolwhite'
+          }`;
+          btn.textContent = cat;
+          btn.addEventListener('click', () => {
+            activeCategory = cat;
+            detailView.classList.add('hidden');
+            listView.classList.remove('hidden');
+            renderCategories();
+            renderThreads();
+          });
+          catContainer.appendChild(btn);
+        });
+      }
+
+      function renderThreads() {
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = threads.filter(t => {
+          const matchCat = activeCategory === 'ALL CATEGORIES' || t.category === activeCategory;
+          const matchQ = !q || t.title.toLowerCase().includes(q) || t.body.toLowerCase().includes(q) || t.author.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+
+        if (!filtered.length) {
+          listView.innerHTML = '<div class="border border-borderline bg-obsidian rounded-xl p-8 text-center font-mono text-xs text-silver">No discussions match the current filter.</div>';
+          return;
+        }
+
+        listView.innerHTML = '';
+        filtered.forEach(t => {
+          const card = document.createElement('article');
+          card.className = 'border border-borderline bg-obsidian hover:border-steel rounded-xl p-5 cursor-pointer transition-colors';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2 font-mono text-[10px] text-silver">
+              <span class="text-accent">${t.category}</span>
+              <span>${t.timestamp}</span>
+            </div>
+            <h3 class="font-display font-bold text-base sm:text-lg text-coolwhite mb-1.5">${t.title}</h3>
+            <p class="text-silver text-xs sm:text-sm line-clamp-2 mb-3">${t.body}</p>
+            <div class="flex items-center justify-between font-mono text-[11px] text-silver/80 pt-2.5 border-t border-borderline/60">
+              <span>By <strong class="text-coolwhite">${t.author}</strong></span>
+              <span>${t.replies.length} ${t.replies.length === 1 ? 'Reply' : 'Replies'}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => openThread(t.id));
+          listView.appendChild(card);
+        });
+      }
+
+      function openThread(id) {
+        const t = threads.find(x => x.id === id);
+        if (!t) return;
+        activeThreadId = id;
+        listView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+
+        const repliesHtml = t.replies.length
+          ? t.replies.map(r => `
+              <div class="border border-borderline bg-charcoal rounded-lg p-3.5">
+                <div class="flex justify-between font-mono text-[10px] text-silver mb-1">
+                  <strong class="text-coolwhite">${r.author}</strong>
+                  <span>${r.timestamp}</span>
+                </div>
+                <p class="text-sm text-silver">${r.text}</p>
+              </div>
+            `).join('')
+          : '<p class="font-mono text-xs text-silver/60">No replies yet. Start the discussion below.</p>';
+
+        document.getElementById('thread-detail-content').innerHTML = `
+          <div class="font-mono text-[10px] text-accent mb-1">${t.category}</div>
+          <h3 class="font-display font-bold text-xl sm:text-2xl text-coolwhite mb-2">${t.title}</h3>
+          <div class="font-mono text-[11px] text-silver mb-4">Posted by <strong class="text-coolwhite">${t.author}</strong> · ${t.timestamp}</div>
+          <p class="text-sm text-coolwhite/90 leading-relaxed mb-6">${t.body}</p>
+          <div class="space-y-2.5">
+            <div class="font-mono text-[11px] tracking-widest text-silver uppercase mb-2">Replies (${t.replies.length})</div>
+            ${repliesHtml}
+          </div>
+        `;
+      }
+
+      document.getElementById('back-to-threads').addEventListener('click', () => {
+        detailView.classList.add('hidden');
+        listView.classList.remove('hidden');
+      });
+
+      searchInput.addEventListener('input', renderThreads);
+
+      document.getElementById('reply-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const t = threads.find(x => x.id === activeThreadId);
+        if (!t) return;
+        const author = document.getElementById('reply-author').value.trim();
+        const text = document.getElementById('reply-body').value.trim();
+        if (!author || !text) return;
+        t.replies.push({ author, timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '), text });
+        saveThreads();
+        document.getElementById('reply-body').value = '';
+        openThread(activeThreadId);
+        showToast('Reply posted locally');
+      });
+
+      // Modal controls
+      const topicModal = document.getElementById('topic-modal');
+      const closeModal = () => topicModal.classList.add('hidden');
+      document.getElementById('open-topic-modal').addEventListener('click', () => topicModal.classList.remove('hidden'));
+      document.getElementById('close-topic-modal').addEventListener('click', closeModal);
+      document.getElementById('cancel-topic-modal').addEventListener('click', closeModal);
+
+      document.getElementById('topic-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const newThread = {
+          id: 't-' + Date.now(),
+          author: document.getElementById('topic-author').value.trim(),
+          category: document.getElementById('topic-category').value,
+          title: document.getElementById('topic-title').value.trim(),
+          body: document.getElementById('topic-body').value.trim(),
+          timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
+          replies: []
+        };
+        threads.unshift(newThread);
+        saveThreads();
+        closeModal();
+        e.target.reset();
+        activeCategory = 'ALL CATEGORIES';
+        renderCategories();
+        renderThreads();
+        showToast('Discussion published locally');
+      });
+
+      renderCategories();
+      renderThreads();
+
+      // ============================================================
+      // 7. N.E.M.E.S.I.S AI & CUSTOM AUDIO RESPONSE ENGINE
+      // ============================================================
+      const waveform = document.getElementById('waveform');
+      const BAR_COUNT = 20;
+      const bars = [];
+      for (let i = 0; i < BAR_COUNT; i++) {
+        const b = document.createElement('div');
+        b.className = 'wave-bar';
+        waveform.appendChild(b);
+        bars.push(b);
+      }
+
+      const voiceAudio = document.getElementById('nemesis-media-audio');
+      const voiceVideo = document.getElementById('nemesis-media-video');
+      const audioStateEl = document.getElementById('audio-state');
+      const audioTrackLabelEl = document.getElementById('audio-track-label');
+      const audioDurEl = document.getElementById('audio-duration');
+      const toggleBtn = document.getElementById('audio-toggle-btn');
+      const stopBtn = document.getElementById('audio-stop-btn');
+
+      let activeMedia = null;
+      let audioCtx = null;
+      let analyser = null;
+      let mediaSources = new WeakMap();
+      let rafId = null;
+      let activeBubbleBars = [];
+      let activeBubbleTimer = null;
+      let activeBubbleToggle = null;
+
+      function formatTime(s) {
+        if (!isFinite(s) || s < 0) return '0:00';
+        const m = Math.floor(s / 60);
+        const sec = Math.floor(s % 60);
+        return `${m}:${String(sec).padStart(2, '0')}`;
+      }
+
+      function setAudioUIState(state) {
+        audioStateEl.textContent = state;
+        const playing = state === 'PLAYING';
+        bars.forEach(b => b.classList.toggle('playing', playing));
+        activeBubbleBars.forEach(b => b.classList.toggle('playing', playing));
+        if (activeBubbleToggle) {
+          activeBubbleToggle.textContent = playing ? 'PAUSE' : 'PLAY';
+        }
+        if (!playing) {
+          bars.forEach(b => { b.style.height = '6px'; });
+          activeBubbleBars.forEach(b => { b.style.height = '6px'; });
+        }
+      }
+
+      function animateWaveform() {
+        if (!activeMedia || activeMedia.paused || activeMedia.ended) return;
+        const timeStr = `${formatTime(activeMedia.currentTime)} / ${formatTime(activeMedia.duration)}`;
+        audioDurEl.textContent = timeStr;
+        if (activeBubbleTimer) activeBubbleTimer.textContent = timeStr;
+
+        if (analyser) {
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          analyser.getByteFrequencyData(data);
+          for (let i = 0; i < BAR_COUNT; i++) {
+            const val = data[Math.floor(i * data.length / BAR_COUNT)] || 0;
+            const h = Math.max(6, Math.round((val / 255) * 76));
+            bars[i].style.height = `${h}px`;
+            if (activeBubbleBars[i]) activeBubbleBars[i].style.height = `${Math.max(4, Math.round((val / 255) * 28))}px`;
+          }
+        } else {
+          // Smooth animated fallback when CORS / file:// restricts AudioContext frequency access
+          const t = Date.now() / 160;
+          for (let i = 0; i < BAR_COUNT; i++) {
+            const wave = Math.abs(Math.sin(t + i * 0.55) * Math.cos(t * 0.5 + i * 0.2));
+            bars[i].style.height = `${Math.max(6, Math.round(wave * 64))}px`;
+            if (activeBubbleBars[i]) activeBubbleBars[i].style.height = `${Math.max(4, Math.round(wave * 24))}px`;
+          }
+        }
+        rafId = requestAnimationFrame(animateWaveform);
+      }
+
+      function playVoiceAsset(file, isVideo, bubbleControls, fallbackFile = null) {
+        stopActiveMedia();
+        activeMedia = isVideo ? voiceVideo : voiceAudio;
+        activeMedia.src = file;
+        activeMedia.loop = false;
+        audioTrackLabelEl.textContent = 'Voice Response';
+        toggleBtn.disabled = false;
+        stopBtn.disabled = false;
+
+        activeBubbleBars = bubbleControls.bars;
+        activeBubbleTimer = bubbleControls.timer;
+        activeBubbleToggle = bubbleControls.toggle;
+
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          if (!mediaSources.has(activeMedia)) {
+            const src = audioCtx.createMediaElementSource(activeMedia);
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 64;
+            src.connect(analyser);
+            analyser.connect(audioCtx.destination);
+            mediaSources.set(activeMedia, src);
+          }
+        } catch {
+          analyser = null;
+        }
+
+        activeMedia.onloadedmetadata = () => {
+          const t = `0:00 / ${formatTime(activeMedia.duration)}`;
+          audioDurEl.textContent = t;
+          if (activeBubbleTimer) activeBubbleTimer.textContent = t;
+        };
+        activeMedia.onplay = () => {
+          setAudioUIState('PLAYING');
+          cancelAnimationFrame(rafId);
+          animateWaveform();
+        };
+        activeMedia.onpause = () => {
+          if (!activeMedia.ended) setAudioUIState('PAUSED');
+        };
+        activeMedia.onended = () => {
+          setAudioUIState('IDLE');
+          cancelAnimationFrame(rafId);
+          const finalT = `${formatTime(activeMedia.duration)} / ${formatTime(activeMedia.duration)}`;
+          audioDurEl.textContent = finalT;
+          if (activeBubbleTimer) activeBubbleTimer.textContent = finalT;
+        };
+        activeMedia.onerror = () => {
+          if (fallbackFile) {
+            playVoiceAsset(fallbackFile, false, bubbleControls, null);
+            return;
+          }
+          setAudioUIState('IDLE');
+          audioTrackLabelEl.textContent = 'Unavailable';
+        };
+
+        activeMedia.play().catch(() => {
+          if (fallbackFile) {
+            playVoiceAsset(fallbackFile, false, bubbleControls, null);
+            return;
+          }
+          setAudioUIState('PAUSED');
+        });
+      }
+
+      function stopActiveMedia() {
+        cancelAnimationFrame(rafId);
+        if (activeMedia) {
+          activeMedia.pause();
+          activeMedia.currentTime = 0;
+        }
+        audioTrackLabelEl.textContent = 'Standby';
+        setAudioUIState('IDLE');
+      }
+
+      toggleBtn.addEventListener('click', () => {
+        if (!activeMedia) return;
+        if (activeMedia.paused) activeMedia.play().catch(() => {});
+        else activeMedia.pause();
+      });
+      stopBtn.addEventListener('click', stopActiveMedia);
+
+      const aiMessages = document.getElementById('ai-messages');
+      const aiTyping = document.getElementById('ai-typing');
+
+      function appendUserMessage(text) {
+        const el = document.createElement('div');
+        el.className = 'flex justify-end';
+        const bubble = document.createElement('div');
+        bubble.className = 'bg-accent/15 border border-accent/40 rounded-lg px-4 py-2.5 text-sm text-coolwhite max-w-xl';
+        bubble.textContent = text;
+        el.appendChild(bubble);
+        aiMessages.appendChild(el);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      function appendAIMessage(text) {
+        const el = document.createElement('div');
+        el.className = 'flex gap-3 max-w-2xl';
+        el.innerHTML = `
+          <div class="w-7 h-7 rounded-full border border-borderline bg-obsidian flex items-center justify-center font-mono text-[10px] text-accent shrink-0">AI</div>
+          <div class="bg-obsidian border border-borderline rounded-lg px-4 py-3 text-sm text-coolwhite leading-relaxed">${text}</div>
+        `;
+        aiMessages.appendChild(el);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+      }
+
+      function appendVoiceAIMessage(text) {
+        const el = document.createElement('div');
+        el.className = 'flex gap-3 max-w-2xl';
+
+        const avatar = document.createElement('div');
+        avatar.className = 'w-7 h-7 rounded-full border border-borderline bg-obsidian flex items-center justify-center font-mono text-[10px] text-accent shrink-0';
+        avatar.textContent = 'AI';
+
+        const body = document.createElement('div');
+        body.className = 'bg-obsidian border border-borderline rounded-lg px-4 py-3 text-sm text-coolwhite leading-relaxed w-full max-w-md';
+
+        const textEl = document.createElement('div');
+        textEl.className = 'mb-3';
+        textEl.textContent = text;
+
+        const player = document.createElement('div');
+        player.className = 'flex items-center gap-3 bg-charcoal border border-borderline rounded-lg px-3 py-2';
+
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'font-mono text-[10px] tracking-wider border border-borderline bg-obsidian px-2.5 py-1.5 rounded text-coolwhite hover:border-accent transition-colors shrink-0';
+        playBtn.textContent = 'PAUSE';
+        playBtn.addEventListener('click', () => {
+          if (!activeMedia) return;
+          if (activeMedia.paused) activeMedia.play().catch(() => {});
+          else activeMedia.pause();
+        });
+
+        const waveWrap = document.createElement('div');
+        waveWrap.className = 'flex-1 h-8 flex items-center justify-center gap-1 overflow-hidden';
+        const bubbleBars = [];
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const bar = document.createElement('div');
+          bar.className = 'wave-bar';
+          waveWrap.appendChild(bar);
+          bubbleBars.push(bar);
+        }
+
+        const timerEl = document.createElement('span');
+        timerEl.className = 'font-mono text-[10px] text-silver shrink-0';
+        timerEl.textContent = '0:00 / 0:00';
+
+        player.appendChild(playBtn);
+        player.appendChild(waveWrap);
+        player.appendChild(timerEl);
+        body.appendChild(textEl);
+        body.appendChild(player);
+        el.appendChild(avatar);
+        el.appendChild(body);
+        aiMessages.appendChild(el);
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+
+        return { bars: bubbleBars, timer: timerEl, toggle: playBtn };
+      }
+
+      const voiceTriggers = {
+        'siapa kamu': {
+          file: 'lozx4.mp4',
+          fallback: 'lozx4.mp3',
+          isVideo: true,
+          reply: 'I am N.E.M.E.S.I.S AI, the research assistant for N.E.M.E.S.I.S SEC TEAM.'
+        },
+        'siapa itu lozx': {
+          file: 'lpzxfo.mp3',
+          fallback: null,
+          isVideo: false,
+          reply: 'L0ZX / KYZI is the Founder of N.E.M.E.S.I.S SEC TEAM.'
+        },
+        'lozx pernah melakukan hal apa': {
+          file: 'lozx7.mp3',
+          fallback: null,
+          isVideo: false,
+          reply: 'Here is a voice overview regarding L0ZX.'
+        }
+      };
+
+      function normalizePrompt(str) {
+        return str.toLowerCase().replace(/[?!.,;:"'()]+/g, '').replace(/\s+/g, ' ').trim();
+      }
+
+      function handleAIPrompt(prompt) {
+        const clean = prompt.trim();
+        if (!clean) return;
+        appendUserMessage(clean);
+        const key = normalizePrompt(clean);
+
+        if (voiceTriggers[key]) {
+          const t = voiceTriggers[key];
+          const bubbleControls = appendVoiceAIMessage(t.reply);
+          playVoiceAsset(t.file, t.isVideo, bubbleControls, t.fallback);
+          return;
+        }
+
+        aiTyping.classList.remove('hidden');
+        setTimeout(() => {
+          aiTyping.classList.add('hidden');
+          appendAIMessage('General live LLM responses require connecting a configured backend endpoint (no API keys are exposed in this frontend). For authorized cybersecurity utilities, use the <strong>N.E.M.E.S.I.S Arsenal</strong> section above.');
+        }, 380);
+      }
+
+      document.getElementById('ai-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('ai-input');
+        handleAIPrompt(input.value);
+        input.value = '';
+      });
+
+      // ============================================================
+      // 8. FAQ ACCORDION
+      // ============================================================
+      const faqs = [
+        { q: 'What is N.E.M.E.S.I.S SEC TEAM?', a: 'N.E.M.E.S.I.S SEC TEAM is an independent cybersecurity research and intelligence community focused on technical investigation, digital forensics, networking, and responsible security education.' },
+        { q: 'What areas does the team focus on?', a: 'Core domains include network research, vulnerability analysis, digital forensics, programming across multiple ecosystems, and defensive security engineering.' },
+        { q: 'What is the purpose of the Arsenal?', a: 'The Arsenal provides non-invasive utilities for DNS lookup, IP intelligence, RDAP/WHOIS inspection, Certificate Transparency subdomain discovery, and client-side URL safety analysis.' },
+        { q: 'Who can join the community?', a: 'Students, researchers, developers, and security enthusiasts committed to ethical, defensive, and authorized cybersecurity practices are welcome.' },
+        { q: 'What is the purpose of N.E.M.E.S.I.S AI?', a: 'It serves as an educational intelligence interface supporting defensive cybersecurity inquiries and integrating the team’s local voice-response engine.' },
+        { q: 'Does the platform support security research?', a: 'Yes. Every utility and discussion category is structured around transparent, reproducible, and defensive research workflows.' },
+        { q: 'Are the tools intended for authorized testing?', a: 'Strictly yes. All tools are restricted to authorized, non-invasive assessment and educational learning. Browser CORS and TLS boundaries are honestly respected.' },
+      ];
+
+      const faqList = document.getElementById('faq-list');
+      faqs.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'faq-item border-b border-borderline';
+        div.innerHTML = `
+          <button type="button" class="w-full py-5 flex items-center justify-between gap-4 text-left hover:text-accent transition-colors">
+            <span class="font-display font-medium text-base sm:text-lg text-coolwhite">${item.q}</span>
+            <span class="faq-plus font-mono text-xl text-silver transition-transform shrink-0">+</span>
+          </button>
+          <div class="faq-content">
+            <p class="pb-5 text-sm text-silver leading-relaxed max-w-3xl">${item.a}</p>
+          </div>
+        `;
+        div.querySelector('button').addEventListener('click', () => {
+          const wasOpen = div.classList.contains('open');
+          faqList.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+          if (!wasOpen) div.classList.add('open');
+        });
+        faqList.appendChild(div);
+      });
+    })();
+  </script>
+</body>
+</html>
